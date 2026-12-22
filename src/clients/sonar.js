@@ -1,25 +1,22 @@
-import { requestJson } from '../http.js';
+import { buildUrl, requestJson } from '../http.js';
 
-const BASE = 'https://sonarcloud.io/api';
+const ORIGIN = 'https://sonarcloud.io';
 
 export function createSonarClient({ token, org, project, fetchFn = fetch }) {
   const headers = { authorization: `Bearer ${token}` };
-  const get = (path, params) => requestJson(fetchFn, `${BASE}${path}?${new URLSearchParams(params)}`, { headers });
-  const gateParams = (scope) => ({ projectKey: project, ...scope });
+  const get = (segments, params) => requestJson(fetchFn, buildUrl(ORIGIN, ['api', ...segments], params), { headers });
+  const gate = async (scope) => {
+    const data = await get(['qualitygates', 'project_status'], { projectKey: project, ...scope });
+    return { status: data.projectStatus?.status ?? 'NONE', conditions: data.projectStatus?.conditions ?? [] };
+  };
   return {
     async openIssues({ page = 1, pageSize = 100, pullRequest, branch } = {}) {
-      const params = { organization: org, componentKeys: project, resolved: 'false', statuses: 'OPEN,CONFIRMED,REOPENED', ps: pageSize, p: page, ...(pullRequest && { pullRequest }), ...(branch && { branch }) };
-      const data = await get('/issues/search', params);
+      const params = { organization: org, componentKeys: project, resolved: 'false', statuses: 'OPEN,CONFIRMED,REOPENED', ps: pageSize, p: page, pullRequest, branch };
+      const data = await get(['issues', 'search'], params);
       return data.issues.map(toIssue);
     },
-    async prGate(pullRequest) {
-      const data = await get('/qualitygates/project_status', gateParams({ pullRequest }));
-      return { status: data.projectStatus?.status ?? 'NONE', conditions: data.projectStatus?.conditions ?? [] };
-    },
-    async branchGate(branch) {
-      const data = await get('/qualitygates/project_status', gateParams({ branch }));
-      return { status: data.projectStatus?.status ?? 'NONE', conditions: data.projectStatus?.conditions ?? [] };
-    },
+    prGate: (pullRequest) => gate({ pullRequest }),
+    branchGate: (branch) => gate({ branch }),
   };
 }
 

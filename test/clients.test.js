@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { createSonarClient, toIssue } from '../src/clients/sonar.js';
@@ -16,9 +17,9 @@ const recorder = (...bodies) => {
 
 test('http: errors carry status and retry-after, 204 is empty', async () => {
   const { fetchFn } = recorder(response({}, 429, { 'retry-after': '3' }), response({}, 204), response({}, 404));
-  await assert.rejects(requestJson(fetchFn, 'http://x/y?z=1'), (e) => e instanceof HttpError && e.status === 429 && e.retryAfterMs === 3000 && !e.message.includes('z=1'));
-  assert.deepEqual(await requestJson(fetchFn, 'http://x'), {});
-  await assert.rejects(requestJson(fetchFn, 'http://x'), (e) => e.retryAfterMs === undefined && !isRetryable(e));
+  await assert.rejects(requestJson(fetchFn, 'https://api.github.com/y?z=1'), (e) => e instanceof HttpError && e.status === 429 && e.retryAfterMs === 3000 && !e.message.includes('z=1'));
+  assert.deepEqual(await requestJson(fetchFn, 'https://sonarcloud.io/x'), {});
+  await assert.rejects(requestJson(fetchFn, 'https://sonarcloud.io/x'), (e) => e.retryAfterMs === undefined && !isRetryable(e));
   assert.ok(isRetryable(new HttpError(503, 'u')));
 });
 
@@ -84,9 +85,13 @@ test('git: never forces, keeps the token out of argv, and surfaces failures', as
 
 test('tirion: headless, fail-on-ask, timeout reported', async () => {
   let args;
-  const ok = createTirionClient({ run: async (bin, a) => { args = [bin, ...a]; return { code: 0, stdout: 'x', timedOut: false }; }, timeoutMs: 5, bin: 't' });
-  assert.deepEqual(await ok.fix({ cwd: 'd', prompt: 'p' }), { exitCode: 0, timedOut: false, output: 'x' });
-  assert.deepEqual(args, ['t', '--prompt', 'p', '--format', 'result-json', '--prompt-permission-mode', 'fail-on-ask']);
+  let fileText;
+  const ok = createTirionClient({ run: async (bin, a) => { args = [bin, ...a]; fileText = readFileSync(a[1].slice(1), 'utf8'); return { code: 0, stdout: 'x', timedOut: false }; }, timeoutMs: 5, bin: 't' });
+  assert.deepEqual(await ok.fix({ cwd: 'd', prompt: 'p\nline2 "; rm -rf /' }), { exitCode: 0, timedOut: false, output: 'x' });
+  assert.deepEqual([args[0], args[1], ...args.slice(3)], ['t', '--prompt', '--format', 'result-json', '--prompt-permission-mode', 'fail-on-ask']);
+  assert.match(args[2], /^@.+prompt\.txt$/);
+  assert.equal(fileText, 'p\nline2 "; rm -rf /');
+  assert.ok(!existsSync(args[2].slice(1)), 'temp prompt file is deleted');
   const slow = createTirionClient({ run: async () => ({ code: 1, stdout: '', timedOut: true }), timeoutMs: 5 });
   assert.equal((await slow.fix({ cwd: 'd', prompt: 'p' })).exitCode, 124);
 });

@@ -38,7 +38,8 @@ export function createReviewer({ git, run, testCommand, store, log, sonar }) {
         log.event('review-rejected', { issue: key, problems });
         return store.put(escalate(verdict(issue, false, { scope: problems }), `scope: ${problems.join('; ')}`));
       }
-      const tests = await run(testCommand, [], { cwd: git.dir, timeoutMs: 600000, shell: true });
+      const [cmd, ...args] = testCommand.trim().split(/\s+/);
+      const tests = await run(cmd, args, { cwd: git.dir, timeoutMs: 600000 });
       const testResult = { passed: tests.code === 0, tail: (tests.stdout + tests.stderr).slice(-500) };
       if (!testResult.passed) {
         log.event('review-tests-failed', { issue: key, code: tests.code });

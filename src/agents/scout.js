@@ -8,7 +8,8 @@ const SEVERITY = { BLOCKER: 5, CRITICAL: 4, MAJOR: 3, MINOR: 2, INFO: 1 };
 export function effortMinutes(text = '') {
   const unit = { d: 480, h: 60, min: 1 };
   let total = 0;
-  for (const [, n, u] of text.matchAll(/(\d+)\s*(d|h|min)/g)) total += Number(n) * unit[u];
+  const input = String(text).trim().slice(0, 64);
+  for (const [, n, u] of input.matchAll(/(\d{1,6}) ?(d|h|min)/g)) total += Number(n) * unit[u];
   return total || 30;
 }
 

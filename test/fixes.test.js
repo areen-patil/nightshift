@@ -5,7 +5,7 @@ import { readdirSync } from 'node:fs';
 import { createLogger, logPrefix } from '../src/log.js';
 import { resumeNotice } from '../src/resume.js';
 import { createScout, WORKFLOW_REASON } from '../src/agents/scout.js';
-import { minimalEnv, runProcess } from '../src/clients/exec.js';
+import { createProcessRunner, minimalEnv } from '../src/clients/exec.js';
 import { renderReport } from '../src/agents/reporter.js';
 import { issue, memLog, noSleep, storeWith, tmp } from './helpers.js';
 
@@ -64,6 +64,7 @@ test('child env is minimal: parent secrets are dropped, explicit values kept', (
 test('a spawned process does not see the parent secrets', async () => {
   process.env.NS_TEST_SECRET = 'leak';
   try {
+    const runProcess = createProcessRunner({ extraCommands: [process.execPath] });
     const res = await runProcess(process.execPath, ['-e', 'process.stdout.write(String(process.env.NS_TEST_SECRET) + "|" + process.env.EXPLICIT)'], { env: { EXPLICIT: 'yes' } });
     assert.equal(res.stdout, 'undefined|yes');
     assert.equal(res.code, 0);
