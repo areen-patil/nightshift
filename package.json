@@ -1,0 +1,30 @@
+{
+  "name": "nightshift",
+  "version": "0.1.0",
+  "description": "A tech-debt night crew: Scout, Fixer, Reviewer, Gatekeeper and Reporter agents that fix SonarQube Cloud findings overnight.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dry-run": "node src/index.js --dry-run",
+    "test": "node --test \"test/**/*.test.js\"",
+    "pretest:coverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout \"test/**/*.test.js\"",
+    "lint": "eslint .",
+    "plug-test": "node scripts/plug-test.js"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1"
+  }
+}

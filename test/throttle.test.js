@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { backoffMs, createThrottle, withRetry } from '../src/throttle.js';
+
+test('backoff doubles and caps', () => {
+  assert.deepEqual([0, 1, 2, 10].map((n) => backoffMs(n, 100, 500)), [100, 200, 400, 500]);
+});
+
+test('withRetry retries then succeeds, honouring retryAfterMs', async () => {
+  const waits = [];
+  let n = 0;
+  const result = await withRetry(async () => {
+    if (++n < 3) throw Object.assign(new Error('x'), { retryAfterMs: 7 });
+    return 'ok';
+  }, { sleepFn: async (ms) => waits.push(ms) });
+  assert.equal(result, 'ok');
+  assert.deepEqual(waits, [7, 7]);
+});
+
+test('withRetry gives up after the limit or when not retryable', async () => {
+  await assert.rejects(withRetry(async () => { throw new Error('a'); }, { retries: 1, sleepFn: async () => {} }), /a/);
+  let n = 0;
+  await assert.rejects(withRetry(async () => { n++; throw new Error('b'); }, { shouldRetry: () => false }), /b/);
+  assert.equal(n, 1);
+});
+
+test('throttle spaces calls and enforces the hourly cap on a fake clock', async () => {
+  let t = 0;
+  const sleeps = [];
+  const th = createThrottle({ delayMs: 10, maxPerHour: 2, now: () => t, sleepFn: async (ms) => { sleeps.push(ms); t += ms; } });
+  await th.acquire();
+  await th.acquire();
+  assert.deepEqual(sleeps, [10]);
+  await th.acquire();
+  assert.equal(t, 3600000);
+  assert.equal(th.used, 2);
+});

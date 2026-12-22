@@ -4,6 +4,7 @@ node_modules/
 !.env.example
 runs/*.tmp
 state/
+workdir/
 coverage/
 dist/
 .tirion/
