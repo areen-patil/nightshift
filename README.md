@@ -1,70 +1,109 @@
 # Nightshift
 
-Night Shift hackathon (WeMakeDevs x Sonar x Future AGI) project: a tech-debt night crew. Overnight, a small crew of AI agents takes code-quality findings from SonarQube Cloud for a target repo, fixes them one at a time, and merges a fix only after SonarQube passes. In the morning there is a report.
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=areen-patil_nightshift&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=areen-patil_nightshift)
 
-- **Built with:** Tirion (main build tool)
-- **Agents run on:** Omega (`@future-agi/omega-core`, `-sdk`, `-memory` 1.9.0)
-- **Quality:** SonarQube Cloud quality gate on `main`
+Nightshift is a small crew of agents that clears SonarQube findings while you sleep. It reads the open issues of a repo from SonarQube Cloud, fixes them one at a time, and merges a fix only if a second agent has checked it and the SonarQube quality gate passes on the pull request. In the morning there is a report that says what happened.
+
+I built it for the Night Shift hackathon (WeMakeDevs, Sonar, Future AGI). It was built with [Tirion](https://github.com/tirioncode/tirion), and the agents run on [Omega](https://github.com/future-agi/omega).
+
+The crew works on a fork of an open-source project, `areen-patil/tldr-node-client`. It never touches the upstream repo.
+
+## What happened on the first night
+
+| | |
+| --- | --- |
+| Findings found on the fork | 10 |
+| Fixed and merged by the crew | 6 (PRs #2 to #7) |
+| Left for a human | 4 |
+| Stops and resumes during testing | 4 |
+
+The four findings left over are all in `.github/workflows/`. GitHub refuses to let a token push workflow files unless it has the workflow permission, and I did not give the crew that on purpose. Nightshift marks these as "Needs you" and moves on.
+
+Each merged PR has one branch, one PR, and a description with the Sonar issue, the diff summary and the gate result. You can see them on the fork's [pull request page](https://github.com/areen-patil/tldr-node-client/pulls?q=is%3Apr). The red crosses next to some of them are the fork's inherited macOS test jobs being cancelled. The tests on Ubuntu and Windows pass, and SonarQube passed on every PR.
 
 ## The crew
 
-| Agent | Role |
-| --- | --- |
-| **Scout** | Reads open issues from the SonarQube Cloud API, ranks them (severity, effort, risk), queues a bounded batch, skips anything already handled. |
-| **Fixer** | Per issue: clean clone under `workdir/`, branch `nightshift/<issue>`, then runs `tirion --prompt "<focused fix>" --format result-json --prompt-permission-mode fail-on-ask` with a timeout. Records diff and exit code. Never pushes to the default branch. |
-| **Reviewer** | Independent check before any merge: re-runs the target's tests, checks the diff touches only the flagged file and lines (plus a small context window), and checks the PR analysis adds no new Sonar issues. Anything unverifiable goes to "Needs you". |
-| **Gatekeeper** | Pushes the branch (never force), opens the PR with evidence in the description, waits for the PR quality gate, merges only on a pass plus Reviewer approval. Otherwise closes the PR. After a merge it checks the default-branch gate and opens a revert PR if it broke. |
-| **Reporter** | Writes `runs/morning-report-<date>.md` from recorded state and the real logs only: fixed (PR links), rejected, restarts and resumes, gate status, "Needs you". |
+- **Scout** reads open issues from the SonarQube Cloud API, ranks them by severity, and queues a small batch. It skips anything already handled.
+- **Fixer** makes a clean clone, creates a branch `nightshift/<issue>`, and runs Tirion headless (`tirion --prompt ...`) with a focused prompt for that one issue. It never pushes to the default branch.
+- **Reviewer** checks the fix before anything is pushed. It installs the dependencies, runs the target repo's own tests, and checks the diff only touches the flagged file. If it can't verify the fix, the issue goes to "Needs you".
+- **Gatekeeper** pushes the branch (never with force), opens the PR, waits for the SonarQube gate on that PR, and merges only if the gate is green and the Reviewer approved. After a merge it checks the default branch again and opens a revert PR if the gate broke.
+- **Reporter** writes `runs/morning-report-<date>.md` from the saved state and the real log. It does not write anything the log doesn't back up.
 
-An early **gate probe** opens one throwaway PR on the fork and checks Sonar reports a quality gate for it. If it does not, the run stops before touching real issues.
+Before the first real fix, a **gate probe** opens one throwaway PR on the fork and checks that SonarQube really reports a quality gate for it. If it doesn't, the crew stops instead of merging blind.
 
-## How it works
+## How it survives a crash
 
-- Each issue runs as an Omega workflow (`src/workflow.js`): `fix -> review -> pace -> summarize (Omega agent, Gemini) -> open_pr -> gate -> merge -> verify`. Omega's `AgentWorkflowRunner` saves a checkpoint to `state/checkpoints/` after every step.
-- Crew-level data (issue stages, branch and PR ids, PR count per night) is a small JSON file in `state/`, written atomically after every change. The stage machine (`src/machine.js`) is pure.
-- Every step checks the saved stage and the remote first (existing branch or PR) so a restart never redoes finished work or opens a duplicate PR.
-- The scheduler (`src/scheduler.js`) loops forever: scan, work the queue, sleep. API errors and rate limits back off; a heartbeat line is logged every few minutes; an empty queue keeps watching.
-- Model calls are throttled (delay between calls, per-hour cap) and retried with backoff.
-- Log: `runs/run-<start>.log`, append-only, one timestamped line per event, secrets redacted. The `start` line has the PID and run id; after a restart it logs `resuming, N items in flight`.
+Each issue runs as an Omega workflow: fix, review, summarize, open PR, wait for the gate, merge, verify. Omega saves a checkpoint to `state/checkpoints/` after every step. The crew also keeps a small JSON file in `state/` with each issue's stage and its branch and PR number. It is written to a temp file and renamed, so a kill can't leave it half-written.
 
-## Run
+Every step looks at the saved stage and at GitHub first. If the branch or the PR already exists, it reuses it. A restart therefore doesn't redo finished work and doesn't open a second PR for the same fix.
 
-Needs Node.js 22.18 or later, and `tirion` on the PATH for real runs.
+The scheduler loops forever: scan, work the queue, sleep. It backs off on API errors and rate limits, logs a heartbeat every 5 minutes, and keeps watching when the queue is empty. Ctrl+C stops it cleanly, even while it is asleep.
+
+The log is `runs/run-<start>.log`, one timestamped line per event, append-only, with tokens redacted. The first line has the process id. After a restart it says `resuming, N items in flight`.
+
+## Run it
+
+You need Node.js 22.18 or newer, git, and [Tirion](https://github.com/tirioncode/tirion) on your PATH.
 
 ```
 npm install
-cp .env.example .env     # then fill in the values; .env is never committed
-npm run dry-run          # reads Sonar only: no GitHub writes, no Tirion calls
-npm start                # the real crew (requires DRY_RUN=false)
-npm test                 # unit tests (fakes only, never reads .env)
-npm run test:coverage    # writes coverage/lcov.info
+cp .env.example .env     # fill it in; .env is gitignored
+npm run dry-run          # reads Sonar only, no GitHub writes, no Tirion calls
+npm start                # the real crew (needs DRY_RUN=false)
+npm test
+npm run test:coverage
 npm run lint
 ```
 
-Config comes from the environment (see `.env.example`): `TARGET_REPO`, `SONAR_ORG`, `SONAR_PROJECT_KEY`, `GITHUB_TOKEN`, `SONAR_TOKEN`, `GEMINI_API_KEY`, `MAX_PRS_PER_NIGHT`, `DRY_RUN`. Optional: `ALLOWED_REPOS`, `BATCH_SIZE`, `POLL_SECONDS`, `HEARTBEAT_SECONDS`, `MODEL_DELAY_SECONDS`, `MAX_MODEL_CALLS_PER_HOUR`, `FIX_TIMEOUT_SECONDS`, `GATE_TIMEOUT_SECONDS`, `OMEGA_MODEL`, `TEST_COMMAND`, `TIRION_BIN`.
+What goes in `.env`:
 
-Safety rails: dry-run by default, repo allow-list, PR cap per night, no force-push, no direct push to the default branch, auto-revert PR if a merge breaks the default-branch gate.
+- `TARGET_REPO`, `SONAR_ORG`, `SONAR_PROJECT_KEY`: the repo to work on and its SonarQube Cloud project.
+- `GITHUB_TOKEN`: a fine-grained token for that one repo, with Contents and Pull requests set to read and write. Leave Workflows off.
+- `SONAR_TOKEN`: a SonarQube Cloud user token, used to read findings and gate results.
+- `GEMINI_API_KEY`: the model key for the Omega summarizer agent.
+- `MAX_PRS_PER_NIGHT` and `DRY_RUN`: the safety limits. `DRY_RUN` is on unless you set it to `false`.
 
-## Pull-the-plug test
+There are a few optional knobs (`POLL_SECONDS`, `HEARTBEAT_SECONDS`, `OMEGA_MODEL`, `TEST_COMMAND` and others). They are listed in `src/config.js`.
 
-`npm run plug-test` prints the procedure. In short:
+## The pull-the-plug test
 
-1. Start `npm start` and wait for a `fix-start` or `pr-opened` line in the newest `runs/run-*.log`.
-2. Kill it hard: `taskkill /F /PID <pid>` (Windows) or `kill -9 <pid>`, using the PID from the `start` line.
-3. Run `npm start` again. The new log shows `resuming, N items in flight` and continues at the saved stage.
-4. Check that there is one PR per branch, and that the morning report lists the stop and resume times from the log.
+`npm run plug-test` prints these steps.
 
-## Run log
+1. Start `npm start` and wait for a `pr-opened` line in the newest log.
+2. Kill the process hard, using the pid from the `start` line. On Windows: `Stop-Process -Id <pid> -Force`. Don't use Ctrl+C, because that is the graceful stop.
+3. Run `npm start` again. The new log says `resuming, 1 items in flight`, and the PR goes through the gate and merges.
+4. Check that there is still one PR for that branch.
 
-See `runs/`.
+I did this several times on the real fork while testing. The morning report lists every stop and resume with the times from the log.
 
-## CI
+## Safety rails
 
-`.github/workflows/ci.yml` runs lint, tests with coverage, uploads `lcov.info`, and runs the SonarQube scan (`sonar-project.properties` excludes `docs/**` and `runs/**`). Add `SONAR_TOKEN` as a repository secret.
+- Dry run by default, a limit on PRs per night, and an allow-list of repos.
+- No force-push and no push to the default branch. Fixes go through PRs.
+- The GitHub token is limited to one repo and has no workflow permission.
+- Child processes get a minimal environment, so the tokens don't reach the target repo's tests. Only an allow-listed set of commands can run, and no shell is used.
+- HTTP requests only go to `api.github.com` and `sonarcloud.io`.
+- Anything the Reviewer can't verify goes to "Needs you" and is never merged.
+
+## Things that aren't great yet
+
+- Omega prints a warning, `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT`, because I didn't set up a durable tool journal. After a crash a step may run again. The steps check GitHub first, so this is safe, but the Fixer may run Tirion a second time for a fix that was interrupted early.
+- If Tirion fails on an issue, the issue goes straight to "Needs you". There is no retry. Two issues failed this way on the first night with a Tirion error. I reset them by hand, and they worked on the next try.
+- It can only fix findings that have a file location, and not files in `.github/workflows/`.
+- I only ran it on Windows. The Windows path for `npm` is handled in `src/clients/exec.js` and was tested there.
+- `sonar-project.properties` leaves `src/index.js`, `src/clients/exec.js` and `scripts/` out of the coverage numbers. They are thin wrappers around the process and the shell, and the unit tests use fakes instead. They are still analysed for issues.
+- The target repo uses Sonar's automatic analysis. This repo uses analysis from CI, because the quality gate needs a coverage report.
+
+## The 6-hour run
+
+The unattended run started on 2026-12-23 at 03:13 IST (21:43 UTC). Its log is [`runs/run-2026-12-22T21-43-43-610Z.log`](runs/run-2026-12-22T21-43-43-610Z.log). The queue was empty when it started, so most of the log is heartbeats and Sonar scans. That is what an idle night looks like. If a new finding had shown up, the crew would have picked it up.
 
 ## AI tools used
 
-- **Tirion** built this project and is the headless fixer the crew runs.
-- **Omega** runs the workflows and agents.
-- **Gemini** (free tier) is the model behind the Omega summarizer agent.
-- Add any other AI tools you used (for example for planning or setup) here.
+- **Tirion** wrote the code in this repo (about 45 files), and it also fixed the security findings SonarQube raised on its first version. Tirion is also what the Fixer runs to fix each issue.
+- **Omega** runs the workflows and the summarizer agent. The model behind the summarizer is Gemini 3.5 Flash Lite on the free tier.
+- **Claude Code** (Claude Sonnet) helped me plan the work, set up the tools, debug the live runs, and review what Tirion wrote. It also made a number of small fixes that came out of the live testing: the relative `workdir` path, the Sonar 404 while a PR is still being analysed, the dependency install step before the tests, restoring local work when a workflow resumes, and the CI hardening. These are all in the git history.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
