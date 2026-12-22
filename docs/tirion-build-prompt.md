@@ -23,7 +23,7 @@ Overnight, a crew of agents takes code-quality findings from SonarQube Cloud for
 - **Log**: append-only timestamped log `runs/run-<start-time>.log`, human-readable, one line per event. No secrets ever in the log. Never fake or backfill log entries.
 - **Safety rails**: dry-run mode; allow-list of target repo; configurable cap on PRs per night; never force-push; never push to the default branch directly; if a merged change breaks the quality gate on the default branch, auto-revert it with a revert PR and log it.
 - **Config via env** (see `.env.example`; do not read `.env`): `TARGET_REPO`, `SONAR_ORG`, `SONAR_PROJECT_KEY`, `GITHUB_TOKEN`, `SONAR_TOKEN`, `GEMINI_API_KEY`, `MAX_PRS_PER_NIGHT`, `DRY_RUN`. Load `.env` at runtime only. No secrets in the repo or the log.
-- **Quality**: unit tests for the state machine and the resume logic, lint config, no dead code, small functions. The `main` branch must pass the SonarQube quality gate. Add `sonar-project.properties` and a GitHub Actions workflow that runs tests and the Sonar scan.
+- **Quality**: unit tests for the state machine and the resume logic, lint config, no dead code, small functions. The `main` branch must pass the SonarQube quality gate. Add `sonar-project.properties` (exclude `docs/**` and `runs/**` from analysis; `docs/omega-reference` is third-party sample code) and a GitHub Actions workflow that runs tests and the Sonar scan.
 - **README**: what each agent does, how to run, how to do the pull-the-plug test, a note that Tirion built this, Omega runs it, and any other AI tools used. Update `README.md` TODOs.
 - **Scripts**: `npm start` (run the crew), `npm run dry-run`, `npm test`, and a helper `npm run plug-test` that documents the kill-and-restart procedure.
 
