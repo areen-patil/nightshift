@@ -112,3 +112,21 @@ test('pipeline: throttle only for live issues, failures retry then escalate', as
   assert.equal(acquired, 1);
   assert.match(factsFor(issue()), /Tests passed/);
 });
+
+test('opening a PR first restores local work that was lost, but only before a PR exists', async () => {
+  const run = async (stage) => {
+    const store = storeWith(issue({ stage }));
+    const calls = [];
+    const p = createPipeline({
+      fixer: { fix: async () => { calls.push('fix'); return store.get('K-1'); } },
+      reviewer: { review: async () => { calls.push('review'); return store.get('K-1'); } },
+      gatekeeper: { openPr: async () => { calls.push('openPr'); return store.get('K-1'); } },
+      throttle: { acquire: async () => {} }, store, log: memLog(),
+    });
+    await p.openPr('K-1', 'summary');
+    return calls;
+  };
+  assert.deepEqual(await run('reviewed'), ['fix', 'review', 'openPr']);
+  assert.deepEqual(await run('fixed'), ['fix', 'review', 'openPr']);
+  assert.deepEqual(await run('pr_opened'), ['openPr']);
+});
