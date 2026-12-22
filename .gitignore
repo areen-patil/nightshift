@@ -9,3 +9,6 @@ coverage/
 dist/
 .tirion/
 *.log.tmp
+
+# screen recordings
+*.mp4
