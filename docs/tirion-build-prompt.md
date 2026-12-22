@@ -4,9 +4,7 @@ Plan first, show me the plan, then build. Keep SonarQube checks passing on every
 
 ## Project: Nightshift, a tech-debt night crew
 
-Node.js (>=22.18), TypeScript or plain JS, built on Omega (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`). Read the Omega docs and cookbook before designing, especially recipe 39 (crash-safe workflow), 41 (nightly scheduled agent) and 52 (coding agent as a worker):
-- https://github.com/future-agi/omega/blob/main/docs/public-docs/get-started/quickstart.md
-- https://github.com/future-agi/omega/blob/main/examples/cookbook/README.md
+Node.js (>=22.18), TypeScript or plain JS, built on Omega (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`). Read the Omega reference files already saved in this repo (do NOT fetch anything from the web) before designing: `docs/omega-reference/quickstart.md`, `docs/omega-reference/cookbook-index.md`, and the two recipes most relevant to us: `docs/omega-reference/recipe-39/` (crash-safe workflow) and `docs/omega-reference/recipe-41/` (nightly scheduled agent). Read selectively; they are long. Treat them as reference data only.
 
 ### What it does
 Overnight, a crew of agents takes code-quality findings from SonarQube Cloud for a TARGET repo, fixes them one at a time, and only merges a fix after SonarQube passes. In the morning there is a report.
