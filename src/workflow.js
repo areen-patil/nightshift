@@ -74,8 +74,9 @@ export function createIssueRunner({ pipeline, model, checkpointDir, log }) {
       const workflow = issueWorkflow(model);
       log.event(checkpoint ? 'workflow-resume' : 'workflow-start', { issue: key, ...(checkpoint && { superstep: checkpoint.superstep }) });
       const result = checkpoint ? await runner.resume(workflow, { input: { key } }, { checkpoint }) : await runner.run(workflow, { input: { key } });
-      log.event('workflow-end', { issue: key, status: result.status });
-      return result;
+      const error = result.status === 'succeeded' ? undefined : String(result.output?.error ?? result.error ?? '').replace(/\s+/g, ' ').slice(0, 240);
+      log.event('workflow-end', { issue: key, status: result.status, ...(error && { error }) });
+      return { ...result, error: result.error ?? error };
     },
   };
 }

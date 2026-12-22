@@ -46,3 +46,12 @@ test('checkpoint saver ignores other events and the workflow is well formed', ()
   assert.equal(loadCheckpoint(dir, 'K'), undefined);
   assert.ok(issueWorkflow(model()));
 });
+
+test('a failed workflow logs why, and returns the reason to the scheduler', async () => {
+  const log = memLog();
+  const runner = createIssueRunner({ pipeline: fakePipeline([], { crashAt: 'verify' }), model: model(), checkpointDir: join(tmp(), 'cp'), log });
+  const result = await runner.run('K-1');
+  assert.notEqual(result.status, 'succeeded');
+  assert.match(String(result.error), /crash in verify/);
+  assert.ok(log.lines.some((l) => l.startsWith('workflow-end') && l.includes('crash in verify')));
+});

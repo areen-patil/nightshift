@@ -49,7 +49,7 @@ export function buildConfig(env, { dryRunFlag = false } = {}) {
     githubToken: env.GITHUB_TOKEN ?? '',
     sonarToken: env.SONAR_TOKEN ?? '',
     geminiKey: env.GEMINI_API_KEY ?? '',
-    model: env.OMEGA_MODEL ?? 'google:gemini-2.5-flash',
+    model: env.OMEGA_MODEL ?? 'google:gemini-3.5-flash-lite',
     maxPrsPerNight: toInt(env.MAX_PRS_PER_NIGHT, 5),
     batchSize: toInt(env.BATCH_SIZE, 10),
     dryRun,
