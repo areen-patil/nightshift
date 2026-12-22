@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { loadEnvFile } from './config.js';
 import { emptyState, readJson } from './state.js';
 import { nightOf } from './scheduler.js';
+import { printable } from './logs.js';
 import { createSonarClient } from './clients/sonar.js';
 import { checkLiveGate, writeReport } from './agents/reporter.js';
 
@@ -37,5 +38,5 @@ export async function buildMorningReport({ argv = [], root = '.', env = loadEnvF
     liveGate = await checkLiveGate({ sonar, clock: () => new Date(now), secrets: [env.SONAR_TOKEN] });
   }
   const path = writeReport({ runsDir, date, store: { state }, liveGate });
-  return { path, date, gate: liveGate.status ?? `could not be checked: ${liveGate.error}` };
+  return { path, date, gate: printable(liveGate.status ?? `could not be checked: ${liveGate.error}`) };
 }

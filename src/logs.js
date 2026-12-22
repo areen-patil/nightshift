@@ -1,6 +1,19 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// C0/C1 control characters (incl. ESC, CR, LF, TAB) and Unicode line/paragraph separators.
+const isUnsafe = (ch) => {
+  const c = ch.charCodeAt(0);
+  return c <= 0x1f || (c >= 0x7f && c <= 0x9f) || c === 0x2028 || c === 0x2029;
+};
+const stripUnsafe = (text) => Array.from(text, (ch) => (isUnsafe(ch) ? ' ' : ch)).join('').replace(/ {2,}/g, ' ');
+
+/** Make an untrusted value (remote response, log line, CLI argument) safe to print: one line, no control characters, capped length. */
+export function printable(value, max = 300) {
+  const text = stripUnsafe(String(value ?? '')).trim();
+  return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+}
+
 const LINE = /^(\d{4}-\d{2}-\d{2}T[\d:.]+Z) (\S+)/;
 
 /** Parse "<iso time> <event> k=v ..." lines. Lines that do not start with a timestamp are skipped. */

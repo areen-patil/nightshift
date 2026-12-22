@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { checkLiveGate, renderReport } from '../src/agents/reporter.js';
 import { buildMorningReport, parseReportArgs } from '../src/report-cli.js';
 import { HttpError } from '../src/http.js';
-import { chainAround, fmtDuration, parseLogLines, parseVerifyArgs, readRunLogs, summarizeLines, verifyCoverage, verifyLog } from '../src/logs.js';
+import { createSonarClient, safeGateStatus } from '../src/clients/sonar.js';
+import { chainAround, fmtDuration, parseLogLines, parseVerifyArgs, printable, readRunLogs, summarizeLines, verifyCoverage, verifyLog } from '../src/logs.js';
 import { tmp } from './helpers.js';
 
 const at = (min, name = 'heartbeat') => `2026-01-01T${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}:00.000Z ${name}`;
@@ -123,6 +124,29 @@ test('checkLiveGate returns the status, or the reason with secrets removed, and 
   assert.equal(failed.error, 'bad token ***');
   assert.deepEqual(await checkLiveGate({ sonar: { branchGate: async () => { throw new HttpError(500, 'https://sonarcloud.io/x'); } } }), { error: 'HTTP 500 for https://sonarcloud.io/x' });
   assert.deepEqual(await checkLiveGate({}), { error: 'no Sonar client available' });
+});
+
+test('printable puts any value on one clean, capped line', () => {
+  assert.equal(printable('a\nb\r\nc\u001b[31md\u0000e\u2028f'), 'a b c [31md e f');
+  assert.equal(printable(undefined), '');
+  assert.equal(printable(42), '42');
+  assert.equal(printable('x'.repeat(50), 10), 'xxxxxxx...');
+  assert.equal(printable('x'.repeat(10), 10), 'xxxxxxxxxx');
+  assert.ok(![...printable('\u001b]0;evil\u0007\n')].some((ch) => ch.charCodeAt(0) < 32));
+});
+
+test('unexpected gate status becomes UNKNOWN and an injected value prints on one line', async () => {
+  const fetchFn = (status) => async () => ({ ok: true, status: 200, headers: { get: () => undefined }, json: async () => ({ projectStatus: { status, conditions: [] } }) });
+  for (const s of ['OK', 'WARN', 'ERROR', 'NONE']) assert.equal((await createSonarClient({ token: 't', project: 'p', fetchFn: fetchFn(s) }).branchGate('main')).status, s);
+  for (const s of ['OK\nFAKE line', 'ok', 5, {}]) assert.equal((await createSonarClient({ token: 't', project: 'p', fetchFn: fetchFn(s) }).branchGate('main')).status, 'UNKNOWN');
+  assert.equal(safeGateStatus(undefined), 'UNKNOWN');
+  const md = renderReport({ date: 'D', state: { issues: { k: { key: 'k', rule: 'r', stage: 'needs_human', message: 'bad\n## Fake\u001b[2J', reason: 'why\nnow' } } }, logs: [], liveGate: { error: 'boom\nforged line' } });
+  assert.ok(md.includes('bad ## Fake [2J (rule r)'));
+  assert.ok(md.includes('Why: why now'));
+  assert.ok(md.includes('could not be checked: boom forged line'));
+  assert.ok(!md.includes('\u001b'));
+  const r = await buildMorningReport({ root: fixture(), argv: ['--date', '2026-01-01'], env: { SONAR_TOKEN: 't', SONAR_PROJECT_KEY: 'p' }, createSonar: () => ({ branchGate: async () => ({ status: 'ERROR\nforged' }) }) });
+  assert.equal(r.gate, 'ERROR forged');
 });
 
 test('parseReportArgs', () => {
