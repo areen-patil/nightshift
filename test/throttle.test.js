@@ -3,9 +3,17 @@ import assert from 'node:assert/strict';
 import { backoffMs, createThrottle, sleep, withRetry } from '../src/throttle.js';
 
 test('sleep resolves normally when no abort happens', async () => {
-  await sleep(5);
+  const started = performance.now();
+  const first = await sleep(5);
   const abort = new AbortController();
-  await sleep(5, abort.signal);
+  const second = await sleep(5, abort.signal);
+  const elapsed = performance.now() - started;
+  assert.equal(first, undefined);
+  assert.equal(second, undefined);
+  assert.equal(abort.signal.aborted, false);
+  // two 5ms sleeps actually waited (tolerate timer slack) and did not hang
+  assert.ok(elapsed >= 8, `elapsed ${elapsed}ms`);
+  assert.ok(elapsed < 5000, `elapsed ${elapsed}ms`);
 });
 
 test('sleep resolves early when the signal aborts, and immediately if already aborted', async () => {
