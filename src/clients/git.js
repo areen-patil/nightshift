@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const BRANCH_OK = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,100}$/;
 const SHA_OK = /^[0-9a-f]{7,64}$/;
@@ -30,7 +30,8 @@ export function createGitClient({ repo, token, workdir, run }) {
     GIT_CONFIG_KEY_0: 'http.extraheader',
     GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`,
   };
-  const dir = join(workdir, repo.replace('/', '__'));
+  const root = resolve(workdir);
+  const dir = join(root, repo.replace('/', '__'));
   const git = async (args, cwd = dir) => {
     const res = await run('git', args, { cwd, env: authEnv });
     if (res.code !== 0) throw new Error(`git ${args[0]} failed (${res.code}): ${res.stderr.trim().slice(0, 300)}`);
@@ -42,8 +43,8 @@ export function createGitClient({ repo, token, workdir, run }) {
     /** Fresh clean clone each time (throwaway under workdir/), then resolve origin/HEAD from the remote. */
     async cleanClone() {
       await rm(dir, { recursive: true, force: true });
-      await mkdir(workdir, { recursive: true });
-      await git(['clone', '--quiet', `https://github.com/${repo}.git`, dir], workdir);
+      await mkdir(root, { recursive: true });
+      await git(['clone', '--quiet', `https://github.com/${repo}.git`, dir], root);
       await git(['remote', 'set-head', 'origin', '--auto']);
     },
     exists: () => existsSync(join(dir, '.git')),

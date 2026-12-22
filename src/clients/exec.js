@@ -38,7 +38,8 @@ export function createProcessRunner({ extraCommands = [], platform = process.pla
     const target = resolveCommand(cmd, args, { platform, execPath });
     exec(target.file, target.args, { cwd, env: minimalEnv(process.env, env), timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
       const timedOut = Boolean(err?.killed);
-      resolve({ code: err ? (typeof err.code === 'number' ? err.code : 1) : 0, stdout: String(stdout), stderr: String(stderr), timedOut });
+      const text = String(stderr) || (err ? `${err.code ?? 'error'}: ${err.message}` : '');
+      resolve({ code: err ? (typeof err.code === 'number' ? err.code : 1) : 0, stdout: String(stdout), stderr: text, timedOut });
     });
   });
 }
