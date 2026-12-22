@@ -49,11 +49,17 @@ You need Node.js 22.18 or newer, git, and [Tirion](https://github.com/tirioncode
 npm install
 cp .env.example .env     # fill it in; .env is gitignored
 npm run dry-run          # reads Sonar only, no GitHub writes, no Tirion calls
+npm run report           # rebuild runs/morning-report-<date>.md from state and logs
+npm run verify-log       # check the newest run log for gaps
 npm start                # the real crew (needs DRY_RUN=false)
 npm test
 npm run test:coverage
 npm run lint
 ```
+
+`npm run report` rebuilds the morning report from `state/state.json` and every `runs/run-*.log`. It only writes the report file. Add `--date 2026-12-23` to pick the night, and `--no-gate` to skip the live SonarQube check of the default branch. If that check fails, the report says `could not be checked` and is still written.
+
+`npm run verify-log [path]` prints the first and last time, the duration, the heartbeat count, the largest gap, and any stop or resuming lines. The path defaults to the newest log. Add `--min-hours 6` to exit with code 1 unless the log (or logs joined by a `resuming` line) covers that long with no gap over 10 minutes. Change the gap with `--max-gap-minutes`.
 
 What goes in `.env`:
 

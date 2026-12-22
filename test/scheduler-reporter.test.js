@@ -95,9 +95,9 @@ test('the report has every section and only recorded entries', () => {
     c: { key: 'c', rule: 'r', file: 'g', stage: 'needs_human', reason: 'tests failed' },
     d: { key: 'd', rule: 'r', stage: 'fixed' },
   } };
-  const md = renderReport({ date: '2026-01-01', state, logs: [{ lines: LOG1 }, { lines: LOG2 }], gate: 'OK' });
-  for (const part of ['## Fixed', 'http://pr/1', '## Rejected', 'no change', 'stopped at 2026-01-01T03:12:00.000Z', 'Default branch: OK', '## Needs you', 'tests failed', 'In progress: 1']) assert.ok(md.includes(part), part);
-  assert.match(renderReport({ date: 'x', state: { issues: {} }, logs: [] }), /Not checked in this run/);
+  const md = renderReport({ date: '2026-01-01', state, logs: [{ lines: LOG1 }, { lines: LOG2 }], liveGate: { status: 'OK', checkedAt: 'T0' } });
+  for (const part of ['## Fixed', 'http://pr/1', '## Rejected', 'no change', 'stopped at 2026-01-01T03:12:00.000Z', 'default branch: OK (checked T0)', '## Needs you', 'tests failed', 'In progress: 1']) assert.ok(md.includes(part), part);
+  assert.match(renderReport({ date: 'x', state: { issues: {} }, logs: [] }), /could not be checked: not requested/);
 });
 
 test('writeReport reads logs from disk and writes the dated file', () => {

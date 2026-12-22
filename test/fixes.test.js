@@ -44,7 +44,7 @@ test('scout flags workflow-file findings as needs_human and never queues them', 
   assert.equal(store.get('wf').stage, 'needs_human');
   assert.equal(store.get('wf').reason, WORKFLOW_REASON);
   const md = renderReport({ date: 'd', state: store.state, logs: [] });
-  assert.match(md, /## Needs you\n- wf .*token has no workflow permission/);
+  assert.match(md, /## Needs you\n- \*\*wf\*\*: .*\.github\/workflows\/ci\.yml.*\n  - Why: token has no workflow permission/);
 });
 
 test('dry-run scan reports workflow findings without writing state', async () => {
