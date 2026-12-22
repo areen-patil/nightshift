@@ -22,7 +22,7 @@ export function createFixer({ git, tirion, store, log }) {
       log.event('fix-start', { issue: key, branch });
       const result = await tirion.fix({ cwd: git.dir, prompt: fixPrompt(issue) });
       if (result.exitCode !== 0) {
-        log.event('fix-failed', { issue: key, exitCode: result.exitCode, timedOut: result.timedOut });
+        log.event('fix-failed', { issue: key, exitCode: result.exitCode, timedOut: result.timedOut, detail: result.errorTail ?? '' });
         return store.put(escalate(issue, `tirion exited ${result.exitCode}`, { exitCode: result.exitCode }));
       }
       if (!(await git.hasChanges())) return store.put(reject(issue, 'tirion made no change', { exitCode: 0 }));

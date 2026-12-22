@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { advance, escalate, reached } from '../machine.js';
 
 const CONTEXT_LINES = 15;
@@ -26,7 +28,15 @@ export function scopeProblems(issue, diff) {
   return problems;
 }
 
-export function createReviewer({ git, run, testCommand, store, log, sonar }) {
+/** Install command for a fresh clone, or null when there is nothing to install. Install scripts never run (third-party code). */
+export function installPlan(dir, exists = existsSync) {
+  if (!exists(join(dir, 'package.json')) || exists(join(dir, 'node_modules'))) return null;
+  return exists(join(dir, 'package-lock.json'))
+    ? ['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund']
+    : ['npm', 'install', '--ignore-scripts', '--no-audit', '--no-fund'];
+}
+
+export function createReviewer({ git, run, testCommand, store, log, sonar, installTimeoutMs = 600000 }) {
   const verdict = (issue, ok, details) => ({ ...issue, verdict: { ok, ...details } });
   return {
     /** Pre-PR review: scope check, then the target repo's tests. Unverifiable means needs_human. */
@@ -37,6 +47,15 @@ export function createReviewer({ git, run, testCommand, store, log, sonar }) {
       if (problems.length > 0) {
         log.event('review-rejected', { issue: key, problems });
         return store.put(escalate(verdict(issue, false, { scope: problems }), `scope: ${problems.join('; ')}`));
+      }
+      const plan = installPlan(git.dir);
+      if (plan) {
+        const [installCmd, ...installArgs] = plan;
+        const install = await run(installCmd, installArgs, { cwd: git.dir, timeoutMs: installTimeoutMs });
+        log.event('review-install', { issue: key, code: install.code });
+        if (install.code !== 0) {
+          return store.put(escalate(verdict(issue, false, { scope: [] }), 'dependencies failed to install', { tests: { passed: false, tail: (install.stdout + install.stderr).slice(-500) } }));
+        }
       }
       const [cmd, ...args] = testCommand.trim().split(/\s+/);
       const tests = await run(cmd, args, { cwd: git.dir, timeoutMs: 600000 });

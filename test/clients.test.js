@@ -87,11 +87,18 @@ test('tirion: headless, fail-on-ask, timeout reported', async () => {
   let args;
   let fileText;
   const ok = createTirionClient({ run: async (bin, a) => { args = [bin, ...a]; fileText = readFileSync(a[1].slice(1), 'utf8'); return { code: 0, stdout: 'x', timedOut: false }; }, timeoutMs: 5, bin: 't' });
-  assert.deepEqual(await ok.fix({ cwd: 'd', prompt: 'p\nline2 "; rm -rf /' }), { exitCode: 0, timedOut: false, output: 'x' });
+  assert.deepEqual(await ok.fix({ cwd: 'd', prompt: 'p\nline2 "; rm -rf /' }), { exitCode: 0, timedOut: false, output: 'x', errorTail: '' });
   assert.deepEqual([args[0], args[1], ...args.slice(3)], ['t', '--prompt', '--format', 'result-json', '--prompt-permission-mode', 'fail-on-ask']);
   assert.match(args[2], /^@.+prompt\.txt$/);
   assert.equal(fileText, 'p\nline2 "; rm -rf /');
   assert.ok(!existsSync(args[2].slice(1)), 'temp prompt file is deleted');
   const slow = createTirionClient({ run: async () => ({ code: 1, stdout: '', timedOut: true }), timeoutMs: 5 });
   assert.equal((await slow.fix({ cwd: 'd', prompt: 'p' })).exitCode, 124);
+});
+
+test('tirion: failure detail comes from the stderr tail, on one line', async () => {
+  const run = async () => ({ code: 1, stdout: '', stderr: 'boom\nsecond line\n' });
+  const out = await createTirionClient({ run, timeoutMs: 1000 }).fix({ cwd: 'd', prompt: 'p' });
+  assert.equal(out.exitCode, 1);
+  assert.equal(out.errorTail, 'boom second line');
 });

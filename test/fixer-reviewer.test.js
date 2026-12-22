@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFixer, summarizeDiff, branchName } from '../src/agents/fixer.js';
-import { createReviewer, hunks, scopeProblems } from '../src/agents/reviewer.js';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createReviewer, hunks, installPlan, scopeProblems } from '../src/agents/reviewer.js';
 import { fixPrompt } from '../src/clients/tirion.js';
 import { issue, memLog, storeWith } from './helpers.js';
 
@@ -98,4 +101,31 @@ test('new Sonar issues on the PR fail the check', async () => {
   assert.deepEqual(await reviewer.checkNoNewIssues(issue(), 5), { ok: false, count: 1, keys: ['new'] });
   sonar.openIssues = async () => [];
   assert.equal((await reviewer.checkNoNewIssues(issue(), 5)).ok, true);
+});
+
+test('install plan: lockfile uses npm ci, no scripts; skips when deps exist or no package.json', () => {
+  const only = (...files) => (path) => files.some((f) => path.endsWith(f));
+  assert.deepEqual(installPlan('d', only('package.json', 'package-lock.json')), ['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund']);
+  assert.deepEqual(installPlan('d', only('package.json')), ['npm', 'install', '--ignore-scripts', '--no-audit', '--no-fund']);
+  assert.equal(installPlan('d', only('package.json', 'node_modules')), null);
+  assert.equal(installPlan('d', only()), null);
+});
+
+test('review installs dependencies before running tests and escalates if the install fails', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ns-rev-'));
+  writeFileSync(join(dir, 'package.json'), '{}');
+  const make = (installCode) => {
+    const calls = [];
+    const store = storeWith(issue({ stage: 'fixed', diff: DIFF, file: 'a.js', line: 10 }));
+    const run = async (cmd, args) => { calls.push([cmd, ...args].join(' ')); return { code: args[0] === 'install' ? installCode : 0, stdout: '', stderr: '' }; };
+    return { calls, reviewer: createReviewer({ git: { dir }, run, testCommand: 'npm test', store, log: memLog(), sonar: {} }) };
+  };
+  const good = make(0);
+  assert.equal((await good.reviewer.review('K-1')).stage, 'reviewed');
+  assert.deepEqual(good.calls, ['npm install --ignore-scripts --no-audit --no-fund', 'npm test']);
+  const bad = make(1);
+  const out = await bad.reviewer.review('K-1');
+  assert.equal(out.stage, 'needs_human');
+  assert.match(out.reason, /dependencies failed to install/);
+  assert.deepEqual(bad.calls, ['npm install --ignore-scripts --no-audit --no-fund']);
 });

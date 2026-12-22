@@ -14,7 +14,7 @@ export function createTirionClient({ run, timeoutMs, bin = 'tirion' }) {
         const file = join(dir, 'prompt.txt');
         await writeFile(file, prompt, { mode: 0o600 });
         const res = await run(bin, ['--prompt', `@${file}`, '--format', 'result-json', '--prompt-permission-mode', 'fail-on-ask'], { cwd, timeoutMs });
-        return { exitCode: res.timedOut ? 124 : res.code, timedOut: Boolean(res.timedOut), output: res.stdout.slice(-2000) };
+        return { exitCode: res.timedOut ? 124 : res.code, timedOut: Boolean(res.timedOut), output: res.stdout.slice(-2000), errorTail: String(res.stderr ?? '').slice(-300).replace(/\s+/g, ' ').trim() };
       } finally {
         await rm(dir, { recursive: true, force: true });
       }
