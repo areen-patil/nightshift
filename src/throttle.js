@@ -1,4 +1,16 @@
-export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Sleep for ms; if signal is given, resolve early (and clear the timer) when it aborts. */
+export const sleep = (ms, signal) => new Promise((resolve) => {
+  if (signal?.aborted) return resolve();
+  const onAbort = () => {
+    clearTimeout(timer);
+    resolve();
+  };
+  const timer = setTimeout(() => {
+    signal?.removeEventListener('abort', onAbort);
+    resolve();
+  }, ms);
+  signal?.addEventListener('abort', onAbort, { once: true });
+});
 
 /** Exponential backoff with a cap. attempt starts at 0. */
 export const backoffMs = (attempt, base = 1000, cap = 60000) => Math.min(cap, base * 2 ** attempt);

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { createScheduler, nightOf } from '../src/scheduler.js';
 import { readLogs, renderReport, restartsFromLogs, writeReport } from '../src/agents/reporter.js';
 import { createPipeline, factsFor } from '../src/pipeline.js';
+import { sleep } from '../src/throttle.js';
 import { issue, memLog, storeWith, tmp } from './helpers.js';
 
 const cfg = { heartbeatMs: 10, pollMs: 20, maxPrsPerNight: 1, dryRun: false };
@@ -60,6 +61,21 @@ test('the loop idles with heartbeats and stops on signal instead of exiting when
   await scheduler.run();
   assert.equal(scans, 3);
   assert.ok(log.lines.some((l) => l.startsWith('heartbeat')));
+  assert.ok(log.lines.at(-1).startsWith('stop'));
+});
+
+test('an abort during an idle nap stops the loop promptly using the real sleep', async () => {
+  const abort = new AbortController();
+  const log = memLog();
+  const scheduler = createScheduler({
+    scout: { scan: async () => [] }, runIssue: async () => ({ status: 'succeeded' }), noteFailure: () => {},
+    store: storeWith(), log, config: { heartbeatMs: 300000, pollMs: 300000, maxPrsPerNight: 1, dryRun: false },
+    sleepFn: sleep, clock: () => Date.now(), signal: abort.signal,
+  });
+  setTimeout(() => abort.abort(), 20);
+  const started = Date.now();
+  await scheduler.run();
+  assert.ok(Date.now() - started < 5000);
   assert.ok(log.lines.at(-1).startsWith('stop'));
 });
 

@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { backoffMs, createThrottle, withRetry } from '../src/throttle.js';
+import { backoffMs, createThrottle, sleep, withRetry } from '../src/throttle.js';
+
+test('sleep resolves normally when no abort happens', async () => {
+  await sleep(5);
+  const abort = new AbortController();
+  await sleep(5, abort.signal);
+});
+
+test('sleep resolves early when the signal aborts, and immediately if already aborted', async () => {
+  const abort = new AbortController();
+  const started = Date.now();
+  const p = sleep(60000, abort.signal);
+  setTimeout(() => abort.abort(), 10);
+  await p;
+  assert.ok(Date.now() - started < 5000);
+  const t2 = Date.now();
+  await sleep(60000, abort.signal);
+  assert.ok(Date.now() - t2 < 1000);
+});
 
 test('backoff doubles and caps', () => {
   assert.deepEqual([0, 1, 2, 10].map((n) => backoffMs(n, 100, 500)), [100, 200, 400, 500]);

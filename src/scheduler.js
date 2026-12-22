@@ -24,7 +24,7 @@ export function createScheduler({ scout, runIssue, noteFailure, store, log, conf
   async function nap(totalMs) {
     const end = clock() + totalMs;
     while (clock() < end && !signal?.aborted) {
-      await sleepFn(Math.min(config.heartbeatMs, end - clock()));
+      await sleepFn(Math.min(config.heartbeatMs, end - clock()), signal);
       heartbeat();
     }
   }
