@@ -1,4 +1,4 @@
-import { buildUrl, requestJson } from '../http.js';
+import { buildUrl, HttpError, requestJson } from '../http.js';
 
 const ORIGIN = 'https://sonarcloud.io';
 
@@ -6,8 +6,14 @@ export function createSonarClient({ token, org, project, fetchFn = fetch }) {
   const headers = { authorization: `Bearer ${token}` };
   const get = (segments, params) => requestJson(fetchFn, buildUrl(ORIGIN, ['api', ...segments], params), { headers });
   const gate = async (scope) => {
-    const data = await get(['qualitygates', 'project_status'], { projectKey: project, ...scope });
-    return { status: data.projectStatus?.status ?? 'NONE', conditions: data.projectStatus?.conditions ?? [] };
+    try {
+      const data = await get(['qualitygates', 'project_status'], { projectKey: project, ...scope });
+      return { status: data.projectStatus?.status ?? 'NONE', conditions: data.projectStatus?.conditions ?? [] };
+    } catch (err) {
+      // Sonar answers 404 until the analysis of a new PR or branch exists: that means "not ready yet", not a failure.
+      if (err instanceof HttpError && err.status === 404) return { status: 'NONE', conditions: [] };
+      throw err;
+    }
   };
   return {
     async openIssues({ page = 1, pageSize = 100, pullRequest, branch } = {}) {

@@ -166,3 +166,12 @@ test('a spawn failure reports why instead of an empty message', async () => {
   assert.notEqual(res.code, 0);
   assert.match(res.stderr, /ENOENT/);
 });
+
+test('sonar gate reads as NONE while the analysis does not exist yet, but other errors still throw', async () => {
+  const reply = (status) => async () => ({ ok: false, status, headers: { get: () => null }, json: async () => ({}) });
+  const notYet = createSonarClient({ token: 't', org: 'o', project: 'p', fetchFn: reply(404) });
+  assert.deepEqual(await notYet.prGate(1), { status: 'NONE', conditions: [] });
+  assert.deepEqual(await notYet.branchGate('main'), { status: 'NONE', conditions: [] });
+  const broken = createSonarClient({ token: 't', org: 'o', project: 'p', fetchFn: reply(401) });
+  await assert.rejects(() => broken.prGate(1), /HTTP 401/);
+});
