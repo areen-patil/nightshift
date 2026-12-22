@@ -14,8 +14,8 @@ export function createProbe({ git, github, sonar, store, log, base, gateTimeoutM
       const branch = `nightshift/gate-probe-${night}`;
       let pr = await github.findPr(branch);
       if (!pr) {
-        await git.cleanClone(baseName);
-        await git.checkout(branch, baseName);
+        await git.cleanClone();
+        await git.checkout(branch);
         await git.writeProbeFile();
         await git.commitAll('chore: nightshift gate probe');
         await git.push(branch);

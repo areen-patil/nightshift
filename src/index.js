@@ -65,7 +65,7 @@ async function buildCrew({ config, store, log, sonar, night, clock, rawEnv }) {
   const reviewer = createReviewer({ git, run, testCommand, store, log, sonar });
   const gatekeeper = createGatekeeper({ ...common, ...gateOpts, reviewer, maxPrs: config.maxPrsPerNight });
   const throttle = createThrottle({ delayMs: config.modelDelayMs, maxPerHour: config.maxModelCallsPerHour });
-  const pipeline = createPipeline({ fixer: createFixer({ git, tirion, store, log, base }), reviewer, gatekeeper, throttle, store, log });
+  const pipeline = createPipeline({ fixer: createFixer({ git, tirion, store, log }), reviewer, gatekeeper, throttle, store, log });
   const runner = createIssueRunner({ pipeline, model: createProviderFromModel(config.model), checkpointDir: join(config.stateDir, 'checkpoints'), log });
   return { runIssue: (key) => runner.run(key), noteFailure: pipeline.noteFailure };
 }

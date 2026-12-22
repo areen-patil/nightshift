@@ -3,7 +3,7 @@ import { fixPrompt } from '../clients/tirion.js';
 
 export const branchName = (issue) => `nightshift/${issue.key.replace(/[^A-Za-z0-9_-]/g, '-')}`;
 
-export function createFixer({ git, tirion, store, log, base }) {
+export function createFixer({ git, tirion, store, log }) {
   return {
     /** Idempotent: a finished fix is never redone; an interrupted one restarts from a clean clone. */
     async fix(key) {
@@ -16,8 +16,8 @@ export function createFixer({ git, tirion, store, log, base }) {
       }
       if (reached(issue.stage, 'fixed') || ['needs_human', 'rejected'].includes(issue.stage)) return issue;
       const branch = branchName(issue);
-      await git.cleanClone(await base());
-      await git.checkout(branch, await base());
+      await git.cleanClone();
+      await git.checkout(branch);
       if (issue.stage === 'queued') issue = store.put(advance(issue, { branch }));
       log.event('fix-start', { issue: key, branch });
       const result = await tirion.fix({ cwd: git.dir, prompt: fixPrompt(issue) });
@@ -27,7 +27,7 @@ export function createFixer({ git, tirion, store, log, base }) {
       }
       if (!(await git.hasChanges())) return store.put(reject(issue, 'tirion made no change', { exitCode: 0 }));
       await git.commitAll(`fix(sonar): ${issue.rule} in ${issue.file} (${issue.key})`);
-      const diff = await git.diff(await base());
+      const diff = await git.diff();
       issue = store.put(advance(issue, { exitCode: 0, diff, diffSummary: summarizeDiff(diff) }));
       log.event('fix-done', { issue: key, summary: issue.diffSummary });
       return issue;

@@ -16,7 +16,7 @@ const fakeGit = (over = {}) => ({
 const fixerWith = (git, exitCode = 0) => {
   const store = storeWith(issue());
   const tirion = { calls: 0, fix: async () => ({ exitCode, timedOut: false }) };
-  return { store, fixer: createFixer({ git, tirion, store, log: memLog(), base: async () => 'main' }) };
+  return { store, fixer: createFixer({ git, tirion, store, log: memLog() }) };
 };
 
 test('fix branches, runs tirion, commits and records the diff', async () => {

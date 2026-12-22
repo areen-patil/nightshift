@@ -91,7 +91,7 @@ export function createGatekeeper({ git, github, sonar, reviewer, store, log, bas
   async function revert(issue, status) {
     const branch = `nightshift/revert-${issue.key.replace(/[^A-Za-z0-9_-]/g, '-')}`;
     const baseName = await base();
-    await git.revertCommit(issue.mergeSha, branch, baseName);
+    await git.revertCommit(issue.mergeSha, branch);
     await git.push(branch);
     const pr = await retry(() => github.createPr({ branch, base: baseName, title: `revert: ${issue.key} broke the quality gate`, body: `Default-branch quality gate was ${status} after merging PR #${issue.prNumber}.` }), 'github');
     log.event('revert-pr-opened', { issue: issue.key, pr: pr.number, gate: status });
