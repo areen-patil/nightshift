@@ -43,6 +43,45 @@ Before the first real fix, a **gate probe** opens one throwaway PR on the fork a
 
 Each issue runs as an Omega workflow: fix, review, summarize, open PR, wait for the gate, merge, verify. Omega saves a checkpoint to `state/checkpoints/` after every step. The crew also keeps a small JSON file in `state/` with each issue's stage and its branch and PR number. It is written to a temp file and renamed, so a kill can't leave it half-written.
 
+These are the stages an issue moves through, from `src/machine.js`. Each arrow is a call in `src/agents/` or `src/pipeline.js`. `verified`, `needs_human`, `rejected` and `reverted` are final, and an issue in one of them never moves again.
+
+```mermaid
+stateDiagram-v2
+    [*] --> queued : Scout queues it
+    [*] --> needs_human : file is in .github/workflows
+
+    queued --> branched : Fixer creates the branch
+    branched --> fixed : Tirion's change is committed
+    branched --> needs_human : Tirion exits with an error
+    branched --> rejected : Tirion made no change
+
+    fixed --> reviewed : scope ok and tests pass
+    fixed --> needs_human : scope, install or tests fail
+    fixed --> queued : local work lost after a restart
+    reviewed --> queued : local work lost after a restart
+
+    reviewed --> pr_opened : branch pushed, PR opened or reused
+    pr_opened --> gate_passed : gate OK and no new Sonar issues
+    pr_opened --> needs_human : gate fails or times out, or new issues (PR closed)
+    gate_passed --> merged : Reviewer approved, PR merged
+    gate_passed --> needs_human : no Reviewer approval (PR closed)
+
+    merged --> verified : default-branch gate OK
+    merged --> reverted : default-branch gate broke, revert PR opened
+
+    note right of needs_human
+        Also reached from any stage that is not final
+        when an issue's workflow fails 3 times.
+    end note
+
+    verified --> [*]
+    needs_human --> [*]
+    rejected --> [*]
+    reverted --> [*]
+```
+
+If the nightly PR limit is reached, the issue stays in `reviewed`. It is tried again on every cycle and opens its PR once the next night's limit allows it.
+
 Every step looks at the saved stage and at GitHub first. If the branch or the PR already exists, it reuses it. A restart therefore doesn't redo finished work and doesn't open a second PR for the same fix.
 
 The scheduler loops forever: scan, work the queue, sleep. It backs off on API errors and rate limits, logs a heartbeat every 5 minutes, and keeps watching when the queue is empty. Ctrl+C stops it cleanly, even while it is asleep.
