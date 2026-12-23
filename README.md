@@ -25,7 +25,7 @@ Each merged PR has one branch, one PR, and a description with the Sonar issue, t
 
 ## How Tirion and Omega are used
 
-**Tirion** is used twice. We built this repo with it: the prompt we gave it is in [docs/tirion-build-prompt.md](docs/tirion-build-prompt.md), and it wrote the code, the tests, the CI workflow and the report tooling. When SonarQube flagged problems in that code (command injection paths, a log-injection finding, a test with no assertion), I gave the findings back to Tirion to fix, and the gate went green again. At run time, the Fixer calls `tirion --prompt` headless for every issue it fixes.
+**Tirion** is used twice. We built this repo with it: the prompt we gave it is in [docs/tirion-build-prompt.md](docs/tirion-build-prompt.md), and it wrote the code, the tests, the CI workflow and the report tooling. When SonarQube flagged problems in that code (command injection paths, a log-injection finding, a test with no assertion), we gave the findings back to Tirion to fix, and the gate went green again. At run time, the Fixer calls `tirion --prompt` headless for every issue it fixes.
 
 **Omega** runs the crew. Every issue is an Omega workflow (`defineWorkflow`, with checkpoints saved after each step), the steps are tools registered in an Omega `ToolRegistry`, and the PR description is written by an Omega agent step. The workflow and its resume logic are in `src/workflow.js`.
 
