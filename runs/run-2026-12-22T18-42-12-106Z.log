@@ -1,0 +1,46 @@
+2026-12-22T18:42:12.109Z start pid=6380 runId=2026-12-22T18-42-12-106Z dryRun=false repo=areen-patil/tldr-node-client
+2026-12-22T18:42:12.116Z probe-skip reason=already passed pr=1
+2026-12-22T18:42:13.230Z queued issue=AaKd2HGcuQ_KxpZHY2D_ rule=javascript:S8780 severity=CRITICAL file=test/completion.spec.js
+2026-12-22T18:42:13.234Z queued issue=AaKd2HGcuQ_KxpZHY2EA rule=javascript:S8780 severity=CRITICAL file=test/completion.spec.js
+2026-12-22T18:42:13.237Z queued issue=AaKd2HI6uQ_KxpZHY2EF rule=javascript:S2871 severity=CRITICAL file=lib/index.js
+2026-12-22T18:42:13.241Z queued issue=AaKd2HI6uQ_KxpZHY2EG rule=javascript:S2871 severity=CRITICAL file=lib/index.js
+2026-12-22T18:42:13.244Z queued issue=AaKd2HJjuQ_KxpZHY2EI rule=javascript:S9383 severity=MAJOR file=lib/search.js
+2026-12-22T18:42:13.248Z queued issue=AaKd2HJhuQ_KxpZHY2EH rule=javascript:S8786 severity=MAJOR file=lib/render.js
+2026-12-22T18:42:13.249Z scan open=10 new=6 queued=6
+2026-12-22T18:42:13.264Z workflow-start issue=AaKd2HGcuQ_KxpZHY2D_
+2026-12-22T18:42:25.679Z fix-start issue=AaKd2HGcuQ_KxpZHY2D_ branch=nightshift/AaKd2HGcuQ_KxpZHY2D_
+2026-12-22T18:42:56.190Z fix-done issue=AaKd2HGcuQ_KxpZHY2D_ summary=1 file(s) test/completion.spec.js; +1 -1
+2026-12-22T18:43:13.674Z review-install issue=AaKd2HGcuQ_KxpZHY2D_ code=0
+2026-12-22T18:43:16.253Z review-ok issue=AaKd2HGcuQ_KxpZHY2D_
+2026-12-22T18:43:17.304Z workflow-end issue=AaKd2HGcuQ_KxpZHY2D_ status=failed
+2026-12-22T18:43:17.305Z issue-attempt-failed issue=AaKd2HGcuQ_KxpZHY2D_ attempts=1 error=failed
+2026-12-22T18:43:17.311Z workflow-start issue=AaKd2HGcuQ_KxpZHY2EA
+2026-12-22T18:43:29.101Z fix-start issue=AaKd2HGcuQ_KxpZHY2EA branch=nightshift/AaKd2HGcuQ_KxpZHY2EA
+2026-12-22T18:44:05.872Z fix-done issue=AaKd2HGcuQ_KxpZHY2EA summary=1 file(s) test/completion.spec.js; +1 -1
+2026-12-22T18:44:22.489Z review-install issue=AaKd2HGcuQ_KxpZHY2EA code=0
+2026-12-22T18:44:25.089Z review-ok issue=AaKd2HGcuQ_KxpZHY2EA
+2026-12-22T18:44:26.147Z workflow-end issue=AaKd2HGcuQ_KxpZHY2EA status=failed
+2026-12-22T18:44:26.148Z issue-attempt-failed issue=AaKd2HGcuQ_KxpZHY2EA attempts=1 error=failed
+2026-12-22T18:44:26.155Z workflow-start issue=AaKd2HI6uQ_KxpZHY2EF
+2026-12-22T18:44:39.839Z fix-start issue=AaKd2HI6uQ_KxpZHY2EF branch=nightshift/AaKd2HI6uQ_KxpZHY2EF
+2026-12-22T18:47:16.307Z fix-done issue=AaKd2HI6uQ_KxpZHY2EF summary=1 file(s) lib/index.js; +1 -1
+2026-12-22T18:47:19.143Z review-ok issue=AaKd2HI6uQ_KxpZHY2EF
+2026-12-22T18:47:21.220Z workflow-end issue=AaKd2HI6uQ_KxpZHY2EF status=failed
+2026-12-22T18:47:21.223Z issue-attempt-failed issue=AaKd2HI6uQ_KxpZHY2EF attempts=1 error=failed
+2026-12-22T18:47:21.229Z heartbeat queued=3 active=3 done=4
+2026-12-22T18:47:21.231Z workflow-start issue=AaKd2HI6uQ_KxpZHY2EG
+2026-12-22T18:47:33.878Z fix-start issue=AaKd2HI6uQ_KxpZHY2EG branch=nightshift/AaKd2HI6uQ_KxpZHY2EG
+2026-12-22T18:47:55.658Z fix-done issue=AaKd2HI6uQ_KxpZHY2EG summary=1 file(s) lib/index.js; +1 -1
+2026-12-22T18:48:11.923Z review-install issue=AaKd2HI6uQ_KxpZHY2EG code=0
+2026-12-22T18:48:14.543Z review-ok issue=AaKd2HI6uQ_KxpZHY2EG
+2026-12-22T18:48:15.501Z workflow-end issue=AaKd2HI6uQ_KxpZHY2EG status=failed
+2026-12-22T18:48:15.502Z issue-attempt-failed issue=AaKd2HI6uQ_KxpZHY2EG attempts=1 error=failed
+2026-12-22T18:48:15.509Z workflow-start issue=AaKd2HJjuQ_KxpZHY2EI
+2026-12-22T18:48:28.468Z fix-start issue=AaKd2HJjuQ_KxpZHY2EI branch=nightshift/AaKd2HJjuQ_KxpZHY2EI
+2026-12-22T18:48:52.828Z fix-done issue=AaKd2HJjuQ_KxpZHY2EI summary=1 file(s) lib/search.js; +1 -1
+2026-12-22T18:49:10.660Z review-install issue=AaKd2HJjuQ_KxpZHY2EI code=0
+2026-12-22T18:49:13.457Z review-ok issue=AaKd2HJjuQ_KxpZHY2EI
+2026-12-22T18:49:14.366Z workflow-end issue=AaKd2HJjuQ_KxpZHY2EI status=failed
+2026-12-22T18:49:14.367Z issue-attempt-failed issue=AaKd2HJjuQ_KxpZHY2EI attempts=1 error=failed
+2026-12-22T18:49:14.373Z workflow-start issue=AaKd2HJhuQ_KxpZHY2EH
+2026-12-22T18:49:26.194Z fix-start issue=AaKd2HJhuQ_KxpZHY2EH branch=nightshift/AaKd2HJhuQ_KxpZHY2EH

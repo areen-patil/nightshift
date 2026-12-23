@@ -102,7 +102,15 @@ I did this several times on the real fork while testing. The morning report list
 
 ## The 6-hour run
 
-The unattended run started on 2026-12-23 at 03:13 IST (21:43 UTC). Its log is [`runs/run-2026-12-22T21-43-43-610Z.log`](runs/run-2026-12-22T21-43-43-610Z.log). The queue was empty when it started, so most of the log is heartbeats and Sonar scans. That is what an idle night looks like. If a new finding had shown up, the crew would have picked it up.
+The unattended run started on 2026-12-23 at 03:13 IST (21:43 UTC) and ended at 09:31 IST (04:01 UTC). Its log is [`runs/run-2026-12-22T21-43-43-610Z.log`](runs/run-2026-12-22T21-43-43-610Z.log).
+
+- **Length:** 6h 17m 17s, from the first log line to the last. `npm run verify-log -- --min-hours 6` passes on it.
+- **Heartbeats:** 74, one every 5 minutes. The largest gap is 6m 52s, just before the 03:51:30 UTC heartbeat. The log doesn't say why. The crew never stopped there, so I'm leaving it as it is.
+- **No restarts:** the crew was never killed or resumed during this run. I did have a small supervisor script running that would have restarted it if the process had vanished without a stop line. It never had to.
+- **Work done:** none. The queue was empty when the run started (6 fixes merged and 4 left for a human, all from the earlier test runs), so the log is heartbeats and Sonar scans (`open=5 new=0 queued=0`). That is what an idle night looks like. If a new finding had shown up, the crew would have picked it up.
+- **How it ended:** a Ctrl+C signal, sent from outside the crew's window. The crew finished its loop, logged `stop reason=signal`, and wrote the morning report.
+
+The pull-the-plug test is not in this log. I did it earlier, with a hard kill after `pr-opened`, and it is in the logs from 2026-12-22 and in the demo video. The morning report counts those stops and resumes.
 
 ## AI tools used
 

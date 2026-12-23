@@ -1,0 +1,58 @@
+2026-12-22T18:14:19.575Z start pid=32936 runId=2026-12-22T18-14-19-575Z dryRun=false repo=areen-patil/tldr-node-client
+2026-12-22T18:14:22.761Z probe-pr-opened pr=1
+2026-12-22T18:14:26.694Z probe-result ok=true pr=1 status=OK
+2026-12-22T18:14:27.104Z needs-human issue=AaKd2HICuQ_KxpZHY2EC file=.github/workflows/publish.yml reason=token has no workflow permission
+2026-12-22T18:14:27.107Z needs-human issue=AaKd2HICuQ_KxpZHY2ED file=.github/workflows/publish.yml reason=token has no workflow permission
+2026-12-22T18:14:27.110Z needs-human issue=AaKd2HICuQ_KxpZHY2EE file=.github/workflows/publish.yml reason=token has no workflow permission
+2026-12-22T18:14:27.139Z needs-human issue=AaKd2HHpuQ_KxpZHY2EB file=.github/workflows/test.yml reason=token has no workflow permission
+2026-12-22T18:14:27.147Z queued issue=AaKd2HGcuQ_KxpZHY2D_ rule=javascript:S8780 severity=CRITICAL file=test/completion.spec.js
+2026-12-22T18:14:27.150Z queued issue=AaKd2HGcuQ_KxpZHY2EA rule=javascript:S8780 severity=CRITICAL file=test/completion.spec.js
+2026-12-22T18:14:27.155Z queued issue=AaKd2HI6uQ_KxpZHY2EF rule=javascript:S2871 severity=CRITICAL file=lib/index.js
+2026-12-22T18:14:27.157Z queued issue=AaKd2HI6uQ_KxpZHY2EG rule=javascript:S2871 severity=CRITICAL file=lib/index.js
+2026-12-22T18:14:27.160Z queued issue=AaKd2HJjuQ_KxpZHY2EI rule=javascript:S9383 severity=MAJOR file=lib/search.js
+2026-12-22T18:14:27.163Z queued issue=AaKd2HJhuQ_KxpZHY2EH rule=javascript:S8786 severity=MAJOR file=lib/render.js
+2026-12-22T18:14:27.164Z scan open=10 new=6 queued=6
+2026-12-22T18:14:27.181Z workflow-start issue=AaKd2HGcuQ_KxpZHY2D_
+2026-12-22T18:14:37.526Z fix-start issue=AaKd2HGcuQ_KxpZHY2D_ branch=nightshift/AaKd2HGcuQ_KxpZHY2D_
+2026-12-22T18:15:03.386Z fix-done issue=AaKd2HGcuQ_KxpZHY2D_ summary=1 file(s) test/completion.spec.js; +2 -2
+2026-12-22T18:15:04.474Z review-tests-failed issue=AaKd2HGcuQ_KxpZHY2D_ code=1
+2026-12-22T18:15:05.680Z workflow-end issue=AaKd2HGcuQ_KxpZHY2D_ status=failed
+2026-12-22T18:15:05.682Z issue-attempt-failed issue=AaKd2HGcuQ_KxpZHY2D_ attempts=1 error=failed
+2026-12-22T18:15:05.689Z workflow-start issue=AaKd2HGcuQ_KxpZHY2EA
+2026-12-22T18:15:15.962Z fix-start issue=AaKd2HGcuQ_KxpZHY2EA branch=nightshift/AaKd2HGcuQ_KxpZHY2EA
+2026-12-22T18:15:40.550Z fix-done issue=AaKd2HGcuQ_KxpZHY2EA summary=1 file(s) test/completion.spec.js; +1 -1
+2026-12-22T18:15:41.587Z review-tests-failed issue=AaKd2HGcuQ_KxpZHY2EA code=1
+2026-12-22T18:15:42.482Z workflow-end issue=AaKd2HGcuQ_KxpZHY2EA status=failed
+2026-12-22T18:15:42.488Z issue-attempt-failed issue=AaKd2HGcuQ_KxpZHY2EA attempts=1 error=failed
+2026-12-22T18:15:42.496Z workflow-start issue=AaKd2HI6uQ_KxpZHY2EF
+2026-12-22T18:15:52.714Z fix-start issue=AaKd2HI6uQ_KxpZHY2EF branch=nightshift/AaKd2HI6uQ_KxpZHY2EF
+2026-12-22T18:16:13.221Z fix-done issue=AaKd2HI6uQ_KxpZHY2EF summary=1 file(s) lib/index.js; +1 -1
+2026-12-22T18:16:14.291Z review-tests-failed issue=AaKd2HI6uQ_KxpZHY2EF code=1
+2026-12-22T18:16:15.134Z workflow-end issue=AaKd2HI6uQ_KxpZHY2EF status=failed
+2026-12-22T18:16:15.135Z issue-attempt-failed issue=AaKd2HI6uQ_KxpZHY2EF attempts=1 error=failed
+2026-12-22T18:16:15.142Z workflow-start issue=AaKd2HI6uQ_KxpZHY2EG
+2026-12-22T18:16:25.371Z fix-start issue=AaKd2HI6uQ_KxpZHY2EG branch=nightshift/AaKd2HI6uQ_KxpZHY2EG
+2026-12-22T18:16:44.386Z fix-done issue=AaKd2HI6uQ_KxpZHY2EG summary=1 file(s) lib/index.js; +1 -1
+2026-12-22T18:16:45.365Z review-tests-failed issue=AaKd2HI6uQ_KxpZHY2EG code=1
+2026-12-22T18:16:46.100Z workflow-end issue=AaKd2HI6uQ_KxpZHY2EG status=failed
+2026-12-22T18:16:46.104Z issue-attempt-failed issue=AaKd2HI6uQ_KxpZHY2EG attempts=1 error=failed
+2026-12-22T18:16:46.112Z workflow-start issue=AaKd2HJjuQ_KxpZHY2EI
+2026-12-22T18:16:56.621Z fix-start issue=AaKd2HJjuQ_KxpZHY2EI branch=nightshift/AaKd2HJjuQ_KxpZHY2EI
+2026-12-22T18:17:17.564Z fix-done issue=AaKd2HJjuQ_KxpZHY2EI summary=1 file(s) lib/search.js; +1 -1
+2026-12-22T18:17:18.540Z review-tests-failed issue=AaKd2HJjuQ_KxpZHY2EI code=1
+2026-12-22T18:17:19.357Z workflow-end issue=AaKd2HJjuQ_KxpZHY2EI status=failed
+2026-12-22T18:17:19.360Z issue-attempt-failed issue=AaKd2HJjuQ_KxpZHY2EI attempts=1 error=failed
+2026-12-22T18:17:19.366Z workflow-start issue=AaKd2HJhuQ_KxpZHY2EH
+2026-12-22T18:17:29.339Z fix-start issue=AaKd2HJhuQ_KxpZHY2EH branch=nightshift/AaKd2HJhuQ_KxpZHY2EH
+2026-12-22T18:19:39.698Z fix-failed issue=AaKd2HJhuQ_KxpZHY2EH exitCode=1 timedOut=false
+2026-12-22T18:19:40.868Z workflow-end issue=AaKd2HJhuQ_KxpZHY2EH status=failed
+2026-12-22T18:19:40.872Z issue-attempt-failed issue=AaKd2HJhuQ_KxpZHY2EH attempts=1 error=failed
+2026-12-22T18:19:40.875Z heartbeat queued=0 active=0 done=10
+2026-12-22T18:24:40.884Z heartbeat queued=0 active=0 done=10
+2026-12-22T18:24:41.986Z scan open=10 new=0 queued=0
+2026-12-22T18:29:42.009Z heartbeat queued=0 active=0 done=10
+2026-12-22T18:29:43.196Z scan open=10 new=0 queued=0
+2026-12-22T18:34:43.212Z heartbeat queued=0 active=0 done=10
+2026-12-22T18:34:44.255Z scan open=10 new=0 queued=0
+2026-12-22T18:39:44.266Z heartbeat queued=0 active=0 done=10
+2026-12-22T18:39:45.382Z scan open=10 new=0 queued=0
