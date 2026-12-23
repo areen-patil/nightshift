@@ -4,7 +4,7 @@
 
 Nightshift is a small crew of agents that clears SonarQube findings while you sleep. It reads the open issues of a repo from SonarQube Cloud, fixes them one at a time, and merges a fix only if a second agent has checked it and the SonarQube quality gate passes on the pull request. In the morning there is a report that says what happened.
 
-I built it for the Night Shift hackathon (WeMakeDevs, Sonar, Future AGI). It was built with [Tirion](https://github.com/tirioncode/tirion), and the agents run on [Omega](https://github.com/future-agi/omega).
+We built it for the Night Shift hackathon (WeMakeDevs, Sonar, Future AGI). It was built with [Tirion](https://github.com/tirioncode/tirion), and the agents run on [Omega](https://github.com/future-agi/omega).
 
 The crew works on a fork of an open-source project, `areen-patil/tldr-node-client`. It never touches the upstream repo.
 
@@ -19,13 +19,13 @@ Links: [demo video (under 3 minutes)](https://drive.google.com/drive/folders/19Y
 | Left for a human | 4 |
 | Stops and resumes during testing | 4 |
 
-The four findings left over are all in `.github/workflows/`. GitHub refuses to let a token push workflow files unless it has the workflow permission, and I did not give the crew that on purpose. Nightshift marks these as "Needs you" and moves on.
+The four findings left over are all in `.github/workflows/`. GitHub refuses to let a token push workflow files unless it has the workflow permission, and we did not give the crew that on purpose. Nightshift marks these as "Needs you" and moves on.
 
 Each merged PR has one branch, one PR, and a description with the Sonar issue, the diff summary and the gate result. You can see them on the fork's [pull request page](https://github.com/areen-patil/tldr-node-client/pulls?q=is%3Apr). The red crosses next to some of them are the fork's inherited macOS test jobs being cancelled. The tests on Ubuntu and Windows pass, and SonarQube passed on every PR.
 
 ## How Tirion and Omega are used
 
-**Tirion** is used twice. I built this repo with it: the prompt I gave it is in [docs/tirion-build-prompt.md](docs/tirion-build-prompt.md), and it wrote the code, the tests, the CI workflow and the report tooling. When SonarQube flagged problems in that code (command injection paths, a log-injection finding, a test with no assertion), I gave the findings back to Tirion to fix, and the gate went green again. At run time, the Fixer calls `tirion --prompt` headless for every issue it fixes.
+**Tirion** is used twice. We built this repo with it: the prompt we gave it is in [docs/tirion-build-prompt.md](docs/tirion-build-prompt.md), and it wrote the code, the tests, the CI workflow and the report tooling. When SonarQube flagged problems in that code (command injection paths, a log-injection finding, a test with no assertion), I gave the findings back to Tirion to fix, and the gate went green again. At run time, the Fixer calls `tirion --prompt` headless for every issue it fixes.
 
 **Omega** runs the crew. Every issue is an Omega workflow (`defineWorkflow`, with checkpoints saved after each step), the steps are tools registered in an Omega `ToolRegistry`, and the PR description is written by an Omega agent step. The workflow and its resume logic are in `src/workflow.js`.
 
@@ -88,7 +88,7 @@ There are a few optional knobs (`POLL_SECONDS`, `HEARTBEAT_SECONDS`, `OMEGA_MODE
 3. Run `npm start` again. The new log says `resuming, 1 items in flight`, and the PR goes through the gate and merges.
 4. Check that there is still one PR for that branch.
 
-I did this several times on the real fork while testing. The morning report lists every stop and resume with the times from the log.
+We did this several times on the real fork while testing. The morning report lists every stop and resume with the times from the log.
 
 ## Safety rails
 
@@ -101,10 +101,10 @@ I did this several times on the real fork while testing. The morning report list
 
 ## Things that aren't great yet
 
-- Omega prints a warning, `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT`, because I didn't set up a durable tool journal. After a crash a step may run again. The steps check GitHub first, so this is safe, but the Fixer may run Tirion a second time for a fix that was interrupted early.
-- If Tirion fails on an issue, the issue goes straight to "Needs you". There is no retry. Two issues failed this way on the first night with a Tirion error. I reset them by hand, and they worked on the next try.
+- Omega prints a warning, `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT`, because we didn't set up a durable tool journal. After a crash a step may run again. The steps check GitHub first, so this is safe, but the Fixer may run Tirion a second time for a fix that was interrupted early.
+- If Tirion fails on an issue, the issue goes straight to "Needs you". There is no retry. Two issues failed this way on the first night with a Tirion error. We reset them by hand, and they worked on the next try.
 - It can only fix findings that have a file location, and not files in `.github/workflows/`.
-- I only ran it on Windows. The Windows path for `npm` is handled in `src/clients/exec.js` and was tested there.
+- We only ran it on Windows. The Windows path for `npm` is handled in `src/clients/exec.js` and was tested there.
 - `sonar-project.properties` leaves `src/index.js`, `src/clients/exec.js` and `scripts/` out of the coverage numbers. They are thin wrappers around the process and the shell, and the unit tests use fakes instead. They are still analysed for issues.
 - The target repo uses Sonar's automatic analysis. This repo uses analysis from CI, because the quality gate needs a coverage report.
 
@@ -113,18 +113,22 @@ I did this several times on the real fork while testing. The morning report list
 The unattended run started on 2026-12-23 at 03:13 IST (21:43 UTC) and ended at 09:31 IST (04:01 UTC). Its log is [`runs/run-2026-12-22T21-43-43-610Z.log`](runs/run-2026-12-22T21-43-43-610Z.log).
 
 - **Length:** 6h 17m 17s, from the first log line to the last. `npm run verify-log -- --min-hours 6` passes on it.
-- **Heartbeats:** 74, one every 5 minutes. The largest gap is 6m 52s, just before the 03:51:30 UTC heartbeat. The log doesn't say why. The crew never stopped there, so I'm leaving it as it is.
-- **No restarts:** the crew was never killed or resumed during this run. I did have a small supervisor script running that would have restarted it if the process had vanished without a stop line. It never had to.
+- **Heartbeats:** 74, one every 5 minutes. The largest gap is 6m 52s, just before the 03:51:30 UTC heartbeat. The log doesn't say why. The crew never stopped there, so we are leaving it as it is.
+- **No restarts:** the crew was never killed or resumed during this run. We did have a small supervisor script running that would have restarted it if the process had vanished without a stop line. It never had to.
 - **Work done:** none. The queue was empty when the run started (6 fixes merged and 4 left for a human, all from the earlier test runs), so the log is heartbeats and Sonar scans (`open=5 new=0 queued=0`). That is what an idle night looks like. If a new finding had shown up, the crew would have picked it up.
 - **How it ended:** a Ctrl+C signal, sent from outside the crew's window. The crew finished its loop, logged `stop reason=signal`, and wrote the morning report.
 
-The pull-the-plug test is not in this log. I did it earlier, with a hard kill after `pr-opened`, and it is in the logs from 2026-12-22 and in the demo video. The morning report counts those stops and resumes.
+The pull-the-plug test is not in this log. We did it earlier, with a hard kill after `pr-opened`, and it is in the logs from 2026-12-22 and in the demo video. The morning report counts those stops and resumes.
 
 ## AI tools used
 
 - **Tirion** wrote the code in this repo (about 45 files), and it also fixed the security findings SonarQube raised on its first version. Tirion is also what the Fixer runs to fix each issue.
 - **Omega** runs the workflows and the summarizer agent. The model behind the summarizer is Gemini 3.5 Flash Lite on the free tier.
-- **Claude Code** (Claude Sonnet) helped me plan the work, set up the tools, debug the live runs, and review what Tirion wrote. It also made a number of small fixes that came out of the live testing: the relative `workdir` path, the Sonar 404 while a PR is still being analysed, the dependency install step before the tests, restoring local work when a workflow resumes, and the CI hardening. These are all in the git history.
+- **Claude Code** (Claude Sonnet) helped us plan the work, set up the tools, debug the live runs, and review what Tirion wrote. It also made a number of small fixes that came out of the live testing: the relative `workdir` path, the Sonar 404 while a PR is still being analysed, the dependency install step before the tests, restoring local work when a workflow resumes, and the CI hardening. These are all in the git history.
+
+## Team
+
+[@areen-patil](https://github.com/areen-patil) and [@Aahanapatil](https://github.com/Aahanapatil).
 
 ## License
 
