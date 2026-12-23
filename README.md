@@ -8,7 +8,7 @@ We built it for the Night Shift hackathon (WeMakeDevs, Sonar, Future AGI). It wa
 
 The crew works on a fork of an open-source project, `areen-patil/tldr-node-client`. It never touches the upstream repo.
 
-Links: [demo video (under 3 minutes)](https://drive.google.com/drive/folders/19Yzjq-y6KpWmWqqkSUKhtaYxFZf6luos?usp=sharing) · [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=areen-patil_nightshift) · [6-hour run log](runs/run-2026-12-22T21-43-43-610Z.log) · [morning report](runs/morning-report-2026-12-22.md) · [the fork the crew works on](https://github.com/areen-patil/tldr-node-client/pulls?q=is%3Apr)
+Links: [demo video, 2:54](https://youtu.be/yrvYwGYE7Ec) ([backup copy on Drive](https://drive.google.com/drive/folders/19Yzjq-y6KpWmWqqkSUKhtaYxFZf6luos?usp=sharing)) · [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=areen-patil_nightshift) · [6-hour run log](runs/run-2026-12-22T21-43-43-610Z.log) · [morning report](runs/morning-report-2026-12-22.md) · [the fork the crew works on](https://github.com/areen-patil/tldr-node-client/pulls?q=is%3Apr)
 
 ## What happened on the first night
 
@@ -128,7 +128,7 @@ The pull-the-plug test is not in this log. We did it earlier, with a hard kill a
 
 ## Team
 
-[@areen-patil](https://github.com/areen-patil) and [@Aahanapatil](https://github.com/Aahanapatil).
+Areen Patil ([@areen-patil](https://github.com/areen-patil)) and Aahana Patil ([@Aahanapatil](https://github.com/Aahanapatil)).
 
 ## License
 
