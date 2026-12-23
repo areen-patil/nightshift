@@ -8,6 +8,8 @@ I built it for the Night Shift hackathon (WeMakeDevs, Sonar, Future AGI). It was
 
 The crew works on a fork of an open-source project, `areen-patil/tldr-node-client`. It never touches the upstream repo.
 
+Links: [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=areen-patil_nightshift) · [6-hour run log](runs/run-2026-12-22T21-43-43-610Z.log) · [morning report](runs/morning-report-2026-12-22.md) · [the fork the crew works on](https://github.com/areen-patil/tldr-node-client/pulls?q=is%3Apr)
+
 ## What happened on the first night
 
 | | |
@@ -20,6 +22,12 @@ The crew works on a fork of an open-source project, `areen-patil/tldr-node-clien
 The four findings left over are all in `.github/workflows/`. GitHub refuses to let a token push workflow files unless it has the workflow permission, and I did not give the crew that on purpose. Nightshift marks these as "Needs you" and moves on.
 
 Each merged PR has one branch, one PR, and a description with the Sonar issue, the diff summary and the gate result. You can see them on the fork's [pull request page](https://github.com/areen-patil/tldr-node-client/pulls?q=is%3Apr). The red crosses next to some of them are the fork's inherited macOS test jobs being cancelled. The tests on Ubuntu and Windows pass, and SonarQube passed on every PR.
+
+## How Tirion and Omega are used
+
+**Tirion** is used twice. I built this repo with it: the prompt I gave it is in [docs/tirion-build-prompt.md](docs/tirion-build-prompt.md), and it wrote the code, the tests, the CI workflow and the report tooling. When SonarQube flagged problems in that code (command injection paths, a log-injection finding, a test with no assertion), I gave the findings back to Tirion to fix, and the gate went green again. At run time, the Fixer calls `tirion --prompt` headless for every issue it fixes.
+
+**Omega** runs the crew. Every issue is an Omega workflow (`defineWorkflow`, with checkpoints saved after each step), the steps are tools registered in an Omega `ToolRegistry`, and the PR description is written by an Omega agent step. The workflow and its resume logic are in `src/workflow.js`.
 
 ## The crew
 
